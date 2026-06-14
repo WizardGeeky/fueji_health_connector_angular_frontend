@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthorizationRequest, CreateAuthorizationRequest } from '../models';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthorizationService {
-  private apiUrl = 'http://localhost:8080/api/authorizations';
+  private apiUrl = `${environment.apiUrl}/api/authorizations`;
 
   constructor(private http: HttpClient) {}
 
