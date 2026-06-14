@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -19,7 +19,7 @@ interface NavGroup { title: string; items: NavItem[]; }
     }
 
     <aside [class]="sidebarCls"
-           style="background:#fff;border-right:1px solid #e5e7eb;transition:transform .25s ease">
+           style="background:#fff;border-right:1px solid #e5e7eb">
 
       <!-- Brand -->
       <div class="flex items-center gap-3 px-5 py-4 shrink-0" style="border-bottom:1px solid #f3f4f6">
@@ -96,7 +96,7 @@ interface NavGroup { title: string; items: NavItem[]; }
     </aside>
   `,
   styles: [`
-    :host { display: block; }
+    :host { display: contents; }
     .nav-item:hover { background:#f5f3ff; color:#4f46e5; }
     :host ::ng-deep .nav-active { background:#ede9fe; color:#4f46e5; font-weight:600; }
   `]
@@ -116,20 +116,30 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
   get roleLabel() { return ({ SUPER_ADMIN:'Admin', PROVIDER:'Provider', PAYER:'Payer' } as any)[this.user?.role||''] || 'User'; }
   get roleCls()   { return ({ SUPER_ADMIN:'bg-purple-100 text-purple-700', PROVIDER:'bg-blue-100 text-blue-700', PAYER:'bg-green-100 text-green-700' } as any)[this.user?.role||''] || 'bg-gray-100 text-gray-600'; }
-  get sidebarCls() {
-    if (this.mobileOpen) {
-      return 'flex flex-col w-64 h-screen z-50 shrink-0 fixed top-0 left-0 shadow-2xl';
-    }
-    // Avoid placing 'flex' and 'hidden' together — in Tailwind v4 the conflict is unpredictable.
-    // 'hidden' hides on mobile; 'md:flex' reveals on desktop.
-    return 'hidden md:flex flex-col w-64 h-screen shrink-0 sticky top-0';
+  get sidebarCls(): string {
+    // Always fixed on mobile (out of normal flow so flex-1 main fills 100% width).
+    // Slides off-screen via -translate-x-full when closed; slides in with translate-x-0 when open.
+    // md: overrides restore sticky in-flow layout for desktop.
+    const base       = 'flex flex-col w-64 h-screen shrink-0 transition-transform duration-300 ease-in-out';
+    const mobilePos  = 'fixed top-0 left-0 z-50';
+    const slideState = this.mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full';
+    const desktop    = 'md:sticky md:top-0 md:translate-x-0 md:z-auto md:shadow-none';
+    return `${base} ${mobilePos} ${slideState} ${desktop}`;
   }
 
-  constructor(public layout: LayoutService, private authService: AuthService, private router: Router) {}
+  constructor(
+    public layout: LayoutService,
+    private authService: AuthService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();
-    this.sub = this.layout.sidebarOpen$.subscribe(v => this.mobileOpen = v);
+    this.sub = this.layout.sidebarOpen$.subscribe(v => {
+      this.mobileOpen = v;
+      this.cdr.markForCheck();
+    });
     this.buildNav();
   }
   ngOnDestroy(): void { this.sub?.unsubscribe(); }

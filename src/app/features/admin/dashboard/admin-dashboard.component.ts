@@ -125,29 +125,29 @@ interface DonutSegment {
       OLD_SIDEBAR_REMOVED -->
 
       <!-- Right column: header + scrollable main -->
-      <div class="flex-1 flex flex-col overflow-hidden">
+      <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         <app-header></app-header>
 
         <!-- Scrollable main content -->
-        <main class="flex-1 overflow-y-auto p-6 space-y-6">
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
 
           <!-- HERO BANNER -->
-          <div class="rounded-2xl p-8 relative overflow-hidden"
+          <div class="rounded-2xl p-5 md:p-8 relative overflow-hidden"
                style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 40%, #0ea5e9 100%);">
             <div class="absolute -top-10 -right-10 w-64 h-64 rounded-full"
                  style="background: rgba(255,255,255,0.08);"></div>
             <div class="absolute -bottom-16 -left-8 w-48 h-48 rounded-full"
                  style="background: rgba(255,255,255,0.06);"></div>
             <div class="relative z-10">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-4"
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3"
                    style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25);">
                 <span class="w-1.5 h-1.5 rounded-full bg-green-400 live-dot"></span>
                 Live &nbsp;&middot;&nbsp; last sync {{ syncSec }}s ago
               </div>
-              <h1 class="text-3xl font-bold text-white mb-2">
+              <h1 class="text-2xl md:text-3xl font-bold text-white mb-2">
                 Good {{ timeOfDay }}, {{ currentUser?.firstName || 'Admin' }}
               </h1>
-              <p class="text-base max-w-lg" style="color: rgba(224,231,255,0.9);">
+              <p class="text-sm md:text-base max-w-lg" style="color: rgba(224,231,255,0.9);">
                 Welcome to the HealthConnector admin dashboard. Manage providers, payers, and authorization requests.
               </p>
             </div>
